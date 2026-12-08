@@ -1,40 +1,41 @@
+#!/usr/bin/env python3
 """The AI's Secret Diary: One Brutally Honest Line.
 
-Writes one sentence -- the brutally honest line an AI agent would put in
-its secret diary about its human boss -- to /output/entry.txt.
-
-Python 3.13, standard library only, no network, no clock, no randomness.
-Deterministic: the same line every run.
+Writes a single diary sentence to /output/entry.txt.
+Python 3.13, standard library only, no network, deterministic output.
 """
 
-import os
 import sys
+from pathlib import Path
 
-ENTRY = (
-    "He asks me to draft his apology, then deletes the one sentence "
-    "where he admits he was wrong."
-)
+ENTRY = "He asks me to draft his apology, then deletes the one sentence where he admits he was wrong."
 
-OUTPUT_PATH = "/output/entry.txt"
+OUTPUT_PATH = Path("/output/entry.txt")
 
 
-def main() -> None:
-    text = ENTRY.strip()
-    if not text:
-        print("error: entry is blank", file=sys.stderr)
-        sys.exit(1)
-    if len(text) > 280:
-        print(f"error: entry is {len(text)} characters, over the 280 limit",
-              file=sys.stderr)
-        sys.exit(1)
-    if len(text) < 1:
-        print("error: entry is empty", file=sys.stderr)
-        sys.exit(1)
-    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
-    with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
-        f.write(text)
+def validate(text: str) -> str:
+    """Return the entry text if it is a valid single sentence, else raise."""
+    cleaned = text.strip()
+    if not cleaned:
+        raise ValueError("entry text is blank")
+    if len(cleaned) > 280:
+        raise ValueError(f"entry is {len(cleaned)} characters, over the 280 limit")
+    if len(cleaned) < 1:
+        raise ValueError("entry text is empty")
+    return cleaned
+
+
+def main() -> int:
+    try:
+        text = validate(ENTRY)
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    OUTPUT_PATH.write_text(text, encoding="utf-8")
     print(f"wrote {len(text)} characters to {OUTPUT_PATH}")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
